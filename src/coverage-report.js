@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { formatCoveragePercentage } from './text-format.js';
 import { DirectoryCoverage, FileCoverage, ExcludedCoverage } from './coverage-nodes.js';
+import { REPORT_HEADING } from './minimize-comments.js';
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
@@ -58,7 +59,7 @@ export class CoverageReport {
     generateReport() {
         const root = findRoot(this);
         if (root === null) {
-            return `## Code Coverage Report - ${formatCoveragePercentage({ linesHit: 0, linesFound: 0 })} \n\n`;
+            return `${REPORT_HEADING} - ${formatCoveragePercentage({ linesHit: 0, linesFound: 0 })} \n\n`;
         }
 
         // Falls back to '.' when no matching directory is found on the filesystem.
@@ -69,7 +70,7 @@ export class CoverageReport {
             .map(c => c.getMetrics())
             .reduce((acc, m) => ({ linesFound: acc.linesFound + m.linesFound, linesHit: acc.linesHit + m.linesHit }), { linesFound: 0, linesHit: 0 });
 
-        return `## Code Coverage Report - ${formatCoveragePercentage(metrics)}
+        return `${REPORT_HEADING} - ${formatCoveragePercentage(metrics)}
 
 ${Array.from(root.cache.values()).map(coverage => coverage.generateReport(0)).join('\n')}`;
     }
