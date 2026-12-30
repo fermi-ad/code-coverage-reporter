@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.1.0] - 2026-12-30
+
+### Added
+
+- When running against a pull request, previous coverage reports (comments starting with `## Code Coverage Report`) are now hidden as "outdated" after the new report is posted. Only older comments by the same author as the new report (the account that owns the token in use) are hidden. This is skipped for any non-pull-request event.
+- Each report now includes a `Last updated` UTC timestamp beneath its heading, so a stale report is easy to spot when a later run fails.
+
+---
+
 ## [3.0.4] - 2026-12-15
 
 ### Changed

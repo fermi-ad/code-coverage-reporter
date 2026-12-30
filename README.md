@@ -37,6 +37,19 @@ This action may be called from within any workflow that produces a `lcov.info` f
   
   Default: none — when omitted, no files matching `include_pattern` are excluded.
 
+### Timestamp
+Every report has a `_Last updated: YYYY-MM-DD HH:MM UTC_` line directly beneath its heading, showing when the action posted it. If the action fails on a later run, the report left in the pull request keeps its old timestamp, which makes a stale report easy to spot. The heading stays the first line of the comment so earlier reports can still be recognized and hidden.
+
+### Previous reports are hidden automatically
+When the action runs against a pull request, it adds the new report and then hides any earlier coverage reports on that PR as "outdated" (they collapse in the conversation). This keeps the PR conversation focused on the latest coverage numbers.
+
+- A comment is hidden only if it was authored by the same account that just posted the new report (that is, the account that owns the `github_token` in use by the current run), starts with `## Code Coverage Report`, **and** is older than the new report. With the default `github.token` that account is `github-actions[bot]`; with a personal access token or GitHub App token it is that user or app's bot. Comments from anyone else, the new report itself, and any newer report from a concurrent run are never touched.
+- The new report is posted first, so if posting fails, the previous report stays visible.
+- This only happens on pull requests. For any other event (such as a `push`), the report is added as a commit comment and no comments are hidden.
+- There is no input to turn this off.
+- Hiding comments requires the `pull-requests: write` permission. If a comment cannot be hidden, a warning is logged and the action still succeeds.
+- If you change which token the action uses, reports posted earlier by a different account are not hidden.
+
 ### Example workflow
 ```
 name: Some workflow
@@ -70,6 +83,8 @@ The action parses the LCOV report in a multi-step pipeline:
 2. **`findRoot`** — descends single-child directory chains to strip container-path prefixes that CI environments (e.g. `/workspace/my-project/`) prepend to every source path.
 3. **`resolveRootFsPath`** — locates the matching directory on the local filesystem by name, validating the match against known cache children.
 4. **`applyRecursiveMatchRules`** — walks the filesystem and reconciles it against the parsed cache: files present on disk but absent from the LCOV report are added with 0% coverage, entries matching `exclude_pattern` are replaced with [`ExcludedCoverage`](src/coverage-nodes.js) records, and empty directories are pruned.
+
+The report is then posted by [`postReport`](src/post-report.js). On a pull request, the new comment is created first. Its author, taken from the API response, identifies the account behind the token in use, and [`minimizePreviousReports`](src/minimize-comments.js) then hides older reports from that same author using the GraphQL `minimizeComment` mutation with the `OUTDATED` classifier.
 
 ## Build
 
